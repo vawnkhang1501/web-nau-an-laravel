@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PolyFood Admin - Quản lý Người dùng</title>
+    <style>
+        :root {
+            --primary: #FF0000;
+            --dark: #0F0F0F;
+            --gray: #1F1F1F;
+            --light-gray: #272727;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Roboto', 'Segoe UI', sans-serif;
+            background: #0A0A0A;
+            color: #EDEDED;
+        }
+        
+        /* HEADER (giống hệ thống) */
+        .admin-header {
+            background: var(--dark);
+            height: 64px;
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+        }
+        .logo-admin {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+        }
+        .logo-admin::before { content: "🍳"; font-size: 28px; }
+        .logo-admin span { color: var(--primary); }
+        
+        .header-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .avatar {
+            width: 36px;
+            height: 36px;
+            background: #FF6B00;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+        
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 64px;
+            width: 260px;
+            height: calc(100vh - 64px);
+            background: var(--gray);
+            padding: 24px 0;
+            overflow-y: auto;
+        }
+        .sidebar-menu li {
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 16px;
+            color: #AAA;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .sidebar-menu li:hover,
+        .sidebar-menu li.active {
+            background: var(--light-gray);
+            color: white;
+            border-left: 4px solid var(--primary);
+        }
+        
+        /* MAIN CONTENT */
+        .main {
+            margin-left: 260px;
+            padding: 30px 40px;
+            min-height: calc(100vh - 64px);
+        }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* FILTER BAR */
+        .filter-bar {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .filter-bar input, .filter-bar select {
+            background: #272727;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            color: white;
+        }
+        
+        /* TABLE */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--gray);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+        th {
+            background: #1F1F1F;
+            padding: 18px 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            color: #AAA;
+        }
+        td {
+            padding: 18px 16px;
+            border-top: 1px solid #333;
+            font-size: 15px;
+        }
+        tr:hover {
+            background: #272727;
+        }
+        
+        .avatar-cell {
+            width: 40px;
+            height: 40px;
+            background: #FF6B00;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .status {
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .status.active { background: #00C853; color: white; }
+        .status.locked { background: #FF9800; color: white; }
+        .status.pending { background: #666; color: white; }
+        
+        .action-btn {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-right: 6px;
+        }
+        .edit { background: #FF6B00; color: white; }
+        .lock { background: #FF9800; color: white; }
+        .delete { background: #FF0000; color: white; }
+        
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: #1F1F1F;
+            width: 100%;
+            max-width: 520px;
+            border-radius: 16px;
+            padding: 30px;
+        }
+        
+        @media (max-width: 1024px) {
+            .sidebar { width: 80px; }
+            .sidebar-menu li span { display: none; }
+            .main { margin-left: 80px; }
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- HEADER -->
+    <header class="admin-header">
+        <div class="logo-admin">Poly<span>Food</span></div>
+        <div class="header-right">
+            <span style="font-size:15px;">Admin PolyFood</span>
+            <div class="avatar">A</div>
+            <button onclick="alert('Đã đăng xuất!')" 
+                    style="background:#FF0000;color:white;border:none;padding:8px 20px;border-radius:8px;cursor:pointer;">
+                Đăng xuất
+            </button>
+        </div>
+    </header>
+    
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <ul class="sidebar-menu">
+            <li onclick="window.location.href='admin-dashboard.html'"><span>📊</span> Dashboard</li>
+            <li onclick="window.location.href='quanly-video.html'"><span>🎥</span> Quản lý Video</li>
+            <li class="active"><span>👤</span> Quản lý Người dùng</li>
+            <li><span>📂</span> Danh mục món ăn</li>
+            <li><span>📈</span> Thống kê</li>
+            <li><span>⚙️</span> Cài đặt hệ thống</li>
+        </ul>
+    </aside>
+    
+    <!-- MAIN CONTENT -->
+    <main class="main">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">👤 Quản lý Người dùng</h1>
+                <p style="color:#AAA;">Tổng cộng: 1.284 người dùng • 42 người dùng mới hôm nay</p>
+            </div>
+            <button class="btn-primary" onclick="showAddModal()">
+                <span style="font-size:20px;">+</span> Thêm người dùng mới
+            </button>
+        </div>
+        
+        <!-- FILTER -->
+        <div class="filter-bar">
+            <input type="text" placeholder="🔍 Tìm theo tên, email hoặc ID..." style="flex:1; min-width:280px;">
+            <select>
+                <option value="">Tất cả vai trò</option>
+                <option>Người dùng thường</option>
+                <option>Người sáng tạo</option>
+                <option>Admin</option>
+            </select>
+            <select>
+                <option value="">Tất cả trạng thái</option>
+                <option>Hoạt động</option>
+                <option>Bị khóa</option>
+                <option>Chờ xác thực</option>
+            </select>
+            <button onclick="alert('Đã lọc danh sách người dùng!')" 
+                    style="background:#272727;color:white;padding:10px 24px;border-radius:8px;border:none;cursor:pointer;">
+                Áp dụng
+            </button>
+        </div>
+        
+        <!-- TABLE NGƯỜI DÙNG -->
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Avatar</th>
+                    <th>Họ và tên</th>
+                    <th>Email</th>
+                    <th>Ngày tham gia</th>
+                    <th>Số video</th>
+                    <th>Vai trò</th>
+                    <th>Trạng thái</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>#U1284</td>
+                    <td><div class="avatar-cell">N</div></td>
+                    <td>Nguyễn Văn An</td>
+                    <td>nguyenvanan@gmail.com</td>
+                    <td>12/01/2026</td>
+                    <td>24</td>
+                    <td>Người sáng tạo</td>
+                    <td><span class="status active">Hoạt động</span></td>
+                    <td>
+                        <button class="action-btn edit" onclick="editUser(1284)">Sửa</button>
+                        <button class="action-btn lock" onclick="if(confirm('Khóa tài khoản này?')) alert('Đã khóa #U1284')">Khóa</button>
+                        <button class="action-btn delete" onclick="if(confirm('Xóa người dùng này?')) alert('Đã xóa #U1284')">Xóa</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>#U1283</td>
+                    <td><div class="avatar-cell">T</div></td>
+                    <td>Trần Thị Bích</td>
+                    <td>bichtran@gmail.com</td>
+                    <td>05/02/2026</td>
+                    <td>8</td>
+                    <td>Người dùng thường</td>
+                    <td><span class="status active">Hoạt động</span></td>
+                    <td>
+                        <button class="action-btn edit" onclick="editUser(1283)">Sửa</button>
+                        <button class="action-btn lock" onclick="if(confirm('Khóa tài khoản này?')) alert('Đã khóa #U1283')">Khóa</button>
+                        <button class="action-btn delete" onclick="if(confirm('Xóa người dùng này?')) alert('Đã xóa #U1283')">Xóa</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>#U1282</td>
+                    <td><div class="avatar-cell">L</div></td>
+                    <td>Lê Văn Cường</td>
+                    <td>cuongle@gmail.com</td>
+                    <td>20/02/2026</td>
+                    <td>3</td>
+                    <td>Người dùng thường</td>
+                    <td><span class="status pending">Chờ xác thực</span></td>
+                    <td>
+                        <button class="action-btn edit" onclick="editUser(1282)">Sửa</button>
+                        <button class="action-btn lock" onclick="if(confirm('Khóa tài khoản này?')) alert('Đã khóa #U1282')">Khóa</button>
+                        <button class="action-btn delete" onclick="if(confirm('Xóa người dùng này?')) alert('Đã xóa #U1282')">Xóa</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>#U1281</td>
+                    <td><div class="avatar-cell">P</div></td>
+                    <td>Phạm Thị Duyên</td>
+                    <td>duyenpham@gmail.com</td>
+                    <td>10/03/2026</td>
+                    <td>15</td>
+                    <td>Người sáng tạo</td>
+                    <td><span class="status locked">Bị khóa</span></td>
+                    <td>
+                        <button class="action-btn edit" onclick="editUser(1281)">Sửa</button>
+                        <button class="action-btn lock" onclick="alert('Đã mở khóa #U1281')">Mở khóa</button>
+                        <button class="action-btn delete" onclick="if(confirm('Xóa người dùng này?')) alert('Đã xóa #U1281')">Xóa</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <!-- PHÂN TRANG -->
+        <div style="margin-top:30px; text-align:center;">
+            <button style="background:#272727;color:white;padding:8px 16px;border:none;border-radius:8px;margin:0 4px;">← Trước</button>
+            <button style="background:#FF0000;color:white;padding:8px 16px;border:none;border-radius:8px;margin:0 4px;">1</button>
+            <button style="background:#272727;color:white;padding:8px 16px;border:none;border-radius:8px;margin:0 4px;">2</button>
+            <button style="background:#272727;color:white;padding:8px 16px;border:none;border-radius:8px;margin:0 4px;">3</button>
+            <button style="background:#272727;color:white;padding:8px 16px;border:none;border-radius:8px;margin:0 4px;">Sau →</button>
+        </div>
+    </main>
+    
+    <!-- MODAL THÊM / SỬA NGƯỜI DÙNG -->
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle" style="margin-bottom:20px;">Thêm người dùng mới</h2>
+            
+            <label style="display:block;margin:12px 0 6px;">Họ và tên</label>
+            <input type="text" id="nameInput" style="width:100%;padding:14px;background:#272727;border:none;border-radius:8px;color:white;" placeholder="Nhập họ tên...">
+            
+            <label style="display:block;margin:16px 0 6px;">Email</label>
+            <input type="email" id="emailInput" style="width:100%;padding:14px;background:#272727;border:none;border-radius:8px;color:white;" placeholder="example@gmail.com">
+            
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;">
+                <div>
+                    <label style="display:block;margin:12px 0 6px;">Vai trò</label>
+                    <select id="roleInput" style="width:100%;padding:14px;background:#272727;border:none;border-radius:8px;color:white;">
+                        <option>Người dùng thường</option>
+                        <option>Người sáng tạo</option>
+                        <option>Admin</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display:block;margin:12px 0 6px;">Mật khẩu (mặc định)</label>
+                    <input type="text" id="passwordInput" style="width:100%;padding:14px;background:#272727;border:none;border-radius:8px;color:white;" value="123456">
+                </div>
+            </div>
+            
+            <div style="margin-top:24px;display:flex;gap:12px;justify-content:flex-end;">
+                <button onclick="hideModal()" style="padding:12px 28px;background:#272727;color:white;border:none;border-radius:8px;cursor:pointer;">Hủy</button>
+                <button onclick="saveUser()" style="padding:12px 28px;background:#FF0000;color:white;border:none;border-radius:8px;cursor:pointer;">Lưu người dùng</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function showAddModal() {
+            document.getElementById('modalTitle').textContent = 'Thêm người dùng mới';
+            document.getElementById('nameInput').value = '';
+            document.getElementById('emailInput').value = '';
+            document.getElementById('userModal').style.display = 'flex';
+        }
+        
+        function editUser(id) {
+            document.getElementById('modalTitle').textContent = 'Chỉnh sửa người dùng #' + id;
+            document.getElementById('nameInput').value = 'Nguyễn Văn An';
+            document.getElementById('emailInput').value = 'nguyenvanan@gmail.com';
+            document.getElementById('userModal').style.display = 'flex';
+        }
+        
+        function hideModal() {
+            document.getElementById('userModal').style.display = 'none';
+        }
+        
+        function saveUser() {
+            alert('✅ Người dùng đã được lưu thành công!');
+            hideModal();
+        }
+        
+        console.log('%cTrang Quản lý Người dùng PolyFood đã sẵn sàng!', 'color:#FF0000;font-size:16px;font-weight:bold');
+    </script>
+</body>
+</html>

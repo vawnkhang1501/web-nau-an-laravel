@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PolyFood Admin - Quản lý Video</title>
+    <style>
+        :root {
+            --primary: #FF0000;
+            --dark: #0F0F0F;
+            --gray: #1F1F1F;
+            --light-gray: #272727;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Roboto', 'Segoe UI', sans-serif;
+            background: #0A0A0A;
+            color: #EDEDED;
+        }
+        
+        /* HEADER */
+        .admin-header {
+            background: var(--dark);
+            height: 64px;
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+        }
+        .logo-admin {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+        }
+        .logo-admin::before { content: "🍳"; font-size: 28px; }
+        .logo-admin span { color: var(--primary); }
+        
+        .header-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .avatar {
+            width: 36px;
+            height: 36px;
+            background: #FF6B00;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+        
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 64px;
+            width: 260px;
+            height: calc(100vh - 64px);
+            background: var(--gray);
+            padding: 24px 0;
+            overflow-y: auto;
+        }
+        .sidebar-menu li {
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 16px;
+            color: #AAA;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .sidebar-menu li:hover,
+        .sidebar-menu li.active {
+            background: var(--light-gray);
+            color: white;
+            border-left: 4px solid var(--primary);
+        }
+        
+        /* MAIN CONTENT */
+        .main {
+            margin-left: 260px;
+            padding: 30px 40px;
+            min-height: calc(100vh - 64px);
+        }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* FILTER BAR */
+        .filter-bar {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .filter-bar select, .filter-bar input {
+            background: #272727;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            color: white;
+        }
+        
+        /* TABLE */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--gray);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+        th {
+            background: #1F1F1F;
+            padding: 18px 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            color: #AAA;
+        }
+        td {
+            padding: 18px 16px;
+            border-top: 1px solid #333;
+            font-size: 15px;
+        }
+        tr:hover {
+            background: #272727;
+        }
+        
+        .thumbnail-cell img {
+            width: 90px;
+            border-radius: 8px;
+        }
+        
+        .status {
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .status.active { background: #00C853; color: white; }
+        .status.pending { background: #FF9800; color: white; }
+        .status.draft { background: #666; color: white; }
+        
+        .action-btn {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-right: 6px;
+        }
+        .edit { background: #FF6B00; color: white; }
+        .delete { background: #FF0000; color: white; }
+        .preview { background: #2196F3; color: white; }
+        
+        /* MODAL THÊM/SỬA VIDEO */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: #1F1F1F;
+            width: 100%;
+            max-width: 620px;
+            border-radius: 16px;
+            padding: 30px;
+        }
+        
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .sidebar { width: 80px; }
+            .sidebar-menu li span { display: none; }
+            .main { margin-left: 80px; }
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- HEADER -->
+    <header class="admin-header">
+        <div class="logo-admin">Poly<span>Food</span></div>
+        <div class="header-right">
+            <span style="font-size:15px;">Admin PolyFood</span>
+            <div class="avatar">A</div>
+            <button onclick="alert('Đã đăng xuất!')" 
+                    style="background:#FF0000;color:white;border:none;padding:8px 20px;border-radius:8px;cursor:pointer;">
+                Đăng xuất
+            </button>
+        </div>
+    </header>
+    
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <ul class="sidebar-menu">
+            <li onclick="window.location.href='admin-dashboard.html'"><span>📊</span> Dashboard</li>
+            <li class="active"><span>🎥</span> Quản lý Video</li>
+            <li onclick="window.location.href='quanly-user.html'"><span>👤</span> Quản lý Người dùng</li>
+            <li><span>📂</span> Danh mục món ăn</li>
+            <li><span>📈</span> Thống kê</li>
+            <li><span>⚙️</span> Cài đặt hệ thống</li>
+        </ul>
+    </aside>
+    
+    <!-- MAIN CONTENT -->
+    <main class="main">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">🎥 Quản lý Video</h1>
+                <p style="color:#AAA;">Tổng cộng: 248 video • 12 video chờ duyệt</p>
+            </div>
+            <button class="btn-primary" onclick="showAddModal()">
+                <span style="font-size:20px;">+</span> Thêm video mới
+            </button>
+        </div>
+        
+        <!-- FILTER -->
+        <div class="filter-bar">
+            <input type="text" placeholder="🔍 Tìm theo tiêu đề hoặc ID..." style="flex:1; min-width:280px;">
+            <select>
+                <option value="">Tất cả trạng thái</option>
+                <option value="active">Công khai</option>
+                <option value="pending">Chờ duyệt</option>
+                <option value="draft">Bản nháp</option>
+            </select>
+            <select>
+                <option value="">Tất cả danh mục</option>
+                <option>Món Việt</option>
+                <option>Món Âu</option>
+                <option>Ăn vặt</option>
+                <option>Healthy</option>
+                <option>Chay</option>
+            </select>
+            <button onclick="alert('Đã lọc!')" style="background:#272727;color:white;padding:10px 24px;border-radius:8px;border:none;cursor:pointer;">Áp dụng</button>
+        </div>
+        
+        <!-- TABLE -->
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Thumbnail</th>
+                    <th>Tiêu đề Video</th>
+                    <th>Danh mục</th>
+                    <th>Thời lượng</th>
+                    <th>Lượt xem</th>
+                    <th>Ngày đăng</th>
+                    <th>Trạng thái</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>#V248</td>
+                    <td class="thumbnail-cell"><img src="https://picsum.photos/id/29/90/60" alt=""></td>
+                    <td>Cách làm nem chay giòn rụm chỉ 15 phút</td>
+                    <td>Món Việt</td>
+                    <td>12:45</td>
+                    <td>2.4M</td>
+                    <td>19/03/2026</td>
+                    <td><span class="status active">Công khai</span></td>
+                    <td>
+                        <button class="action-btn preview" onclick="alert('Xem trước video #V248')">👁️</button>
+                        <button class="action-btn edit" onclick="editVideo(248)">Sửa</button>
+                        <button class="action-btn delete" onclick="if(confirm('Xóa video này?')) alert('Đã xóa #V248')">Xóa</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>#V247</td>
+                    <td class="thumbnail-cell"><img src="https://picsum.photos/id/201/90/60" alt=""></td>
+                    <td>Gỏi cuốn chay tươi ngon - Hướng dẫn chi tiết</td>
+                    <td>Chay</td>
+                    <td>08:20</td>
+                    <td>1.8M</td>
+                    <td>18/03/2026</td>
+                    <td><span class="status active">Công khai</span></td>
+                    <td>
+                        <button class="action-btn preview" onclick="alert('Xem trước video #V247')">👁️</button>
+                        <button class="action-btn edit" onclick="editVideo(247)">Sửa</button>
+                        <button class="action-btn delete" onclick="if(confirm('Xóa video này?')) alert('Đã xóa #V247')">Xóa</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>#V246</td>
+                    <td class="thumbnail-cell"><img src="https://picsum.photos/id/251/90/60" alt=""></td>
+                    <td>Bánh cuốn chay siêu dễ tại nhà</td>
+                    <td>Chay</td>
+                    <td>18:30</td>
+                    <td>1.1M</td>
+                    <td>17/03/2026</td>
+                    <td><span class="status pending">Chờ duyệt</span></td>
+                    <td>
+                        <button class="action-btn preview" onclick="alert('Xem trước video #V246')">👁️</button>
+                        <button class="action-btn edit" onclick="editVideo(246)">Sửa</button>
+                        <button class="action-btn delete" onclick="if(confirm('Xóa video này?')) alert('Đã xóa #V246')">Xóa</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>#V245</td>
+                    <td class="thumbnail-cell"><img src="https://picsum.photos/id/160/90/60" alt=""></td>
+                    <td>3 công thức nước chấm BBQ đậm đà</td>
+                    <td>Món Âu</td>
+                    <td>22:10</td>
+                    <td>980K</td>
+                    <td>16/03/2026</td>
+                    <td><span class="status active">Công khai</span></td>
+                    <td>
+                        <button class="action-btn preview" onclick="alert('Xem trước video #V245')">👁️</button>
+                        <button class="action-btn edit" onclick="editVideo(245)">Sửa</button>
+                        <button class="action-btn delete" onclick="if(confirm('Xóa video này?')) alert('Đã xóa #V245')">Xóa</button>
+                    </td>
+                </tr>
+                <!-- Thêm 6 dòng mẫu nữa -->
+                <tr>
+                    <td>#V244</td>
+                    <td class="thumbnail-cell"><img src="https://picsum.photos/id/29/90/60" alt=""></td>
+                    <td>Phở bò Hà Nội chuẩn vị</td>
+                    <td>Món Việt</td>
+                    <td>25:15</td>
+                    <td>3.2M</td>
+                    <td>15/03/2026</td>
+                    <td><span class="status active">Công khai</span></td>
+                    <td>
+                        <button class="action-btn preview" onclick="alert('Xem trước video #V244')">👁️</button>
+                        <button class="action-btn edit" onclick="editVideo(244)">Sửa</button>
+                        <button class="action-btn delete" onclick="if(confirm('Xóa video này?')) alert('Đã xóa #V244')">Xóa</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>#V243</td>
+                    <td class="thumbnail-cell"><img src="https://picsum.photos/id/201/90/60" alt=""></td>
+                    <td>Cá hồi nướng mật ong</td>
+                    <td>Món Âu</td>
+                    <td>14:55</td>
+                    <td>1.4M</td>
+                    <td>14/03/2026</td>
+                    <td><span class="status draft">Bản nháp</span></td>
+                    <td>
+                        <button class="action-btn preview" onclick="alert('Xem trước video #V243')">👁️</button>
+                        <button class="action-btn edit" onclick="editVideo(243)">Sửa</button>
+                        <button class="action-btn delete" onclick="if(confirm('Xóa video này?')) alert('Đã xóa #V243')">Xóa</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <!-- PHÂN TRANG -->
+        <div style="margin-top:30px; text-align:center;">
+            <button style="background:#272727;color:white;padding:8px 16px;border:none;border-radius:8px;margin:0 4px;">← Trước</button>
+            <button style="background:#FF0000;color:white;padding:8px 16px;border:none;border-radius:8px;margin:0 4px;">1</button>
+            <button style="background:#272727;color:white;padding:8px 16px;border:none;border-radius:8px;margin:0 4px;">2</button>
+            <button style="background:#272727;color:white;padding:8px 16px;border:none;border-radius:8px;margin:0 4px;">3</button>
+            <button style="background:#272727;color:white;padding:8px 16px;border:none;border-radius:8px;margin:0 4px;">Sau →</button>
+        </div>
+    </main>
+    
+    <!-- MODAL THÊM / SỬA VIDEO -->
+    <div id="videoModal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle" style="margin-bottom:20px;">Thêm video mới</h2>
+            
+            <label style="display:block;margin:12px 0 6px;">Tiêu đề video</label>
+            <input type="text" id="titleInput" style="width:100%;padding:14px;background:#272727;border:none;border-radius:8px;color:white;" placeholder="Nhập tiêu đề...">
+            
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;">
+                <div>
+                    <label style="display:block;margin:12px 0 6px;">Danh mục</label>
+                    <select id="categoryInput" style="width:100%;padding:14px;background:#272727;border:none;border-radius:8px;color:white;">
+                        <option>Món Việt</option>
+                        <option>Món Âu</option>
+                        <option>Ăn vặt</option>
+                        <option>Healthy</option>
+                        <option>Chay</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display:block;margin:12px 0 6px;">Thời lượng (phút:giây)</label>
+                    <input type="text" id="durationInput" style="width:100%;padding:14px;background:#272727;border:none;border-radius:8px;color:white;" value="12:45">
+                </div>
+            </div>
+            
+            <label style="display:block;margin:16px 0 6px;">Link YouTube hoặc file video</label>
+            <input type="text" id="linkInput" style="width:100%;padding:14px;background:#272727;border:none;border-radius:8px;color:white;" placeholder="https://youtube.com/watch?v=...">
+            
+            <div style="margin-top:24px;display:flex;gap:12px;justify-content:flex-end;">
+                <button onclick="hideModal()" style="padding:12px 28px;background:#272727;color:white;border:none;border-radius:8px;cursor:pointer;">Hủy</button>
+                <button onclick="saveVideo()" style="padding:12px 28px;background:#FF0000;color:white;border:none;border-radius:8px;cursor:pointer;">Lưu video</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function showAddModal() {
+            document.getElementById('modalTitle').textContent = 'Thêm video mới';
+            document.getElementById('titleInput').value = '';
+            document.getElementById('videoModal').style.display = 'flex';
+        }
+        
+        function editVideo(id) {
+            document.getElementById('modalTitle').textContent = 'Chỉnh sửa video #' + id;
+            document.getElementById('titleInput').value = 'Cách làm nem chay giòn rụm chỉ 15 phút';
+            document.getElementById('videoModal').style.display = 'flex';
+        }
+        
+        function hideModal() {
+            document.getElementById('videoModal').style.display = 'none';
+        }
+        
+        function saveVideo() {
+            alert('✅ Video đã được lưu thành công!');
+            hideModal();
+        }
+        
+        // Fake preview
+        console.log('%cTrang Quản lý Video PolyFood đã sẵn sàng!', 'color:#FF0000;font-size:16px;font-weight:bold');
+    </script>
+</body>
+</html>

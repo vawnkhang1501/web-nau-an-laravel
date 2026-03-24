@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PolyFood Admin - Cài đặt Hệ thống</title>
+    <style>
+        :root {
+            --primary: #FF0000;
+            --dark: #0F0F0F;
+            --gray: #1F1F1F;
+            --light-gray: #272727;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Roboto', 'Segoe UI', sans-serif;
+            background: #0A0A0A;
+            color: #EDEDED;
+        }
+        
+        /* HEADER */
+        .admin-header {
+            background: var(--dark);
+            height: 64px;
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+        }
+        .logo-admin {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+        }
+        .logo-admin::before { content: "🍳"; font-size: 28px; }
+        .logo-admin span { color: var(--primary); }
+        
+        .header-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .avatar {
+            width: 36px;
+            height: 36px;
+            background: #FF6B00;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+        
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 64px;
+            width: 260px;
+            height: calc(100vh - 64px);
+            background: var(--gray);
+            padding: 24px 0;
+            overflow-y: auto;
+        }
+        .sidebar-menu li {
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 16px;
+            color: #AAA;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .sidebar-menu li:hover,
+        .sidebar-menu li.active {
+            background: var(--light-gray);
+            color: white;
+            border-left: 4px solid var(--primary);
+        }
+        
+        /* MAIN */
+        .main {
+            margin-left: 260px;
+            padding: 30px 40px;
+            min-height: calc(100vh - 64px);
+        }
+        
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .section {
+            background: var(--gray);
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+        .section h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #FFF;
+            border-bottom: 2px solid #FF0000;
+            padding-bottom: 12px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 15px;
+        }
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            background: #272727;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            color: white;
+            font-size: 15px;
+        }
+        .form-group textarea { resize: vertical; min-height: 100px; }
+        
+        .toggle {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+        .toggle input[type="checkbox"] {
+            width: 48px;
+            height: 26px;
+            appearance: none;
+            background: #666;
+            border-radius: 9999px;
+            position: relative;
+            cursor: pointer;
+        }
+        .toggle input[type="checkbox"]:checked {
+            background: #FF0000;
+        }
+        .toggle input[type="checkbox"]::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            top: 3px;
+            left: 3px;
+            transition: all 0.3s;
+        }
+        .toggle input[type="checkbox"]:checked::after {
+            left: 25px;
+        }
+        
+        .btn-save {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .sidebar { width: 80px; }
+            .sidebar-menu li span { display: none; }
+            .main { margin-left: 80px; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- HEADER -->
+    <header class="admin-header">
+        <div class="logo-admin">Poly<span>Food</span></div>
+        <div class="header-right">
+            <span style="font-size:15px;">Admin PolyFood</span>
+            <div class="avatar">A</div>
+            <button onclick="alert('Đã đăng xuất!')" 
+                    style="background:#FF0000;color:white;border:none;padding:8px 20px;border-radius:8px;cursor:pointer;">
+                Đăng xuất
+            </button>
+        </div>
+    </header>
+    
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <ul class="sidebar-menu">
+            <li onclick="window.location.href='admin-dashboard.html'"><span>📊</span> Dashboard</li>
+            <li onclick="window.location.href='quanly-video.html'"><span>🎥</span> Quản lý Video</li>
+            <li onclick="window.location.href='quanly-user.html'"><span>👤</span> Quản lý Người dùng</li>
+            <li class="active"><span>⚙️</span> Cài đặt hệ thống</li>
+            <li><span>📂</span> Danh mục món ăn</li>
+            <li><span>📈</span> Thống kê</li>
+        </ul>
+    </aside>
+    
+    <!-- MAIN CONTENT -->
+    <main class="main">
+        <h1 class="page-title">⚙️ Cài đặt Hệ thống</h1>
+        <p style="color:#AAA;margin-bottom:30px;">Quản lý toàn bộ cấu hình website PolyFood</p>
+        
+        <!-- THÔNG TIN WEBSITE -->
+        <div class="section">
+            <h2>🌐 Thông tin Website</h2>
+            <div class="form-group">
+                <label>Tên website</label>
+                <input type="text" value="PolyFood - Công thức & Video Nấu Ăn" id="siteName">
+            </div>
+            <div class="form-group">
+                <label>Slogan / Tagline</label>
+                <input type="text" value="Thích ăn là vào bếp!" id="slogan">
+            </div>
+            <div class="form-group">
+                <label>Mô tả ngắn</label>
+                <textarea id="description">Nền tảng chia sẻ công thức nấu ăn và video hướng dẫn miễn phí hàng đầu Việt Nam.</textarea>
+            </div>
+            <div class="form-group">
+                <label>Logo URL (ảnh)</label>
+                <input type="text" value="https://picsum.photos/id/29/200/60" id="logoUrl">
+            </div>
+        </div>
+        
+        <!-- CÀI ĐẶT CHUNG -->
+        <div class="section">
+            <h2>🔧 Cài đặt Chung</h2>
+            <div class="form-group">
+                <label>Ngôn ngữ mặc định</label>
+                <select id="language">
+                    <option value="vi">Tiếng Việt</option>
+                    <option value="en">English</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Múi giờ</label>
+                <select id="timezone">
+                    <option value="Asia/Ho_Chi_Minh">Asia/Ho Chi Minh (+7)</option>
+                </select>
+            </div>
+            <div class="toggle">
+                <input type="checkbox" checked id="maintenance">
+                <label>Bật chế độ bảo trì (Maintenance Mode)</label>
+            </div>
+        </div>
+        
+        <!-- SEO & SOCIAL -->
+        <div class="section">
+            <h2>🔍 SEO & Mạng xã hội</h2>
+            <div class="form-group">
+                <label>Google Analytics ID</label>
+                <input type="text" value="G-XXXXXXXXXX" placeholder="G-XXXXXXXXXX">
+            </div>
+            <div class="form-group">
+                <label>Facebook Pixel ID</label>
+                <input type="text" value="1234567890">
+            </div>
+            <div class="form-group">
+                <label>Link YouTube kênh chính thức</label>
+                <input type="text" value="https://youtube.com/@PolyFood" id="youtubeLink">
+            </div>
+        </div>
+        
+        <!-- EMAIL & THÔNG BÁO -->
+        <div class="section">
+            <h2>✉️ Email & Thông báo</h2>
+            <div class="form-group">
+                <label>Email gửi thông báo (From)</label>
+                <input type="email" value="no-reply@polyfood.vn">
+            </div>
+            <div class="form-group">
+                <label>SMTP Server</label>
+                <input type="text" value="smtp.gmail.com" placeholder="smtp.gmail.com">
+            </div>
+            <div class="toggle">
+                <input type="checkbox" checked>
+                <label>Gửi email xác nhận khi người dùng đăng ký</label>
+            </div>
+            <div class="toggle">
+                <input type="checkbox" checked>
+                <label>Gửi thông báo khi có video mới được duyệt</label>
+            </div>
+        </div>
+        
+        <!-- BẢO MẬT -->
+        <div class="section">
+            <h2>🔐 Bảo mật</h2>
+            <div class="toggle">
+                <input type="checkbox" checked>
+                <label>Bật 2FA cho tài khoản Admin</label>
+            </div>
+            <div class="form-group">
+                <label>Thời gian đăng nhập tối đa (phút)</label>
+                <input type="number" value="1440">
+            </div>
+            <div class="toggle">
+                <input type="checkbox">
+                <label>Chỉ cho phép đăng nhập từ IP Việt Nam</label>
+            </div>
+        </div>
+        
+        <!-- NÚT LƯU -->
+        <button onclick="saveSettings()" class="btn-save">💾 Lưu tất cả thay đổi</button>
+        
+        <div style="margin-top:40px; text-align:center; color:#666; font-size:14px;">
+            PolyFood Admin • Phiên bản 1.0 • Cập nhật lần cuối: 24/03/2026
+        </div>
+    </main>
+    
+    <script>
+        function saveSettings() {
+            alert('✅ Đã lưu tất cả cài đặt hệ thống thành công!\n\nThay đổi sẽ có hiệu lực ngay lập tức.');
+            // Có thể reload hoặc lưu vào localStorage nếu cần
+        }
+        
+        console.log('%cTrang Cài đặt Hệ thống PolyFood đã sẵn sàng!', 'color:#FF0000;font-size:16px;font-weight:bold');
+    </script>
+</body>
+</html>

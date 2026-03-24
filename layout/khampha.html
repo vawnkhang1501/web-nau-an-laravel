@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PolyFood - Khám phá</title>
+    <style>
+        :root {
+            --yt-red: #FF0000;
+            --yt-dark: #0F0F0F;
+            --yt-gray: #272727;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Roboto', 'Segoe UI', sans-serif;
+            background: #0A0A0A;
+            color: #F1F1F1;
+        }
+        
+        /* HEADER GIỐNG YOUTUBE (giữ nguyên) */
+        .header {
+            background: var(--yt-dark);
+            height: 64px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+        .header__left { display: flex; align-items: center; gap: 16px; width: 240px; }
+        .menu-btn { font-size: 24px; cursor: pointer; padding: 8px; border-radius: 50%; }
+        .menu-btn:hover { background: #272727; }
+        .logo { display: flex; align-items: center; gap: 6px; font-size: 22px; font-weight: 700; color: white; text-decoration: none; }
+        .logo::before { content: "🍳"; font-size: 28px; }
+        .logo span { color: var(--yt-red); }
+        
+        .header__center { flex: 1; max-width: 640px; display: flex; justify-content: center; }
+        .search-box {
+            width: 100%; max-width: 580px; display: flex; background: #121212;
+            border: 1px solid #303030; border-radius: 40px; overflow: hidden;
+        }
+        .search-box input {
+            flex: 1; background: transparent; border: none; padding: 12px 20px;
+            color: white; font-size: 16px; outline: none;
+        }
+        .search-btn { width: 64px; background: #272727; border: none; color: #AAA; font-size: 20px; cursor: pointer; }
+        
+        .header__right { display: flex; align-items: center; gap: 20px; width: 240px; justify-content: flex-end; }
+        .header__right i { font-size: 24px; cursor: pointer; padding: 8px; border-radius: 50%; }
+        .header__right i:hover { background: #272727; }
+        .avatar { width: 32px; height: 32px; background: #FF6B00; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; }
+        
+        /* SIDEBAR TRÁI */
+        .sidebar {
+            width: 240px;
+            background: var(--yt-dark);
+            position: fixed;
+            top: 64px;
+            height: calc(100vh - 64px);
+            overflow-y: auto;
+            padding: 12px 0;
+            flex-shrink: 0;
+        }
+        .sidebar-item {
+            display: flex; align-items: center; gap: 24px;
+            padding: 12px 24px; font-size: 15px; color: #AAA;
+            cursor: pointer; transition: all 0.3s;
+        }
+        .sidebar-item:hover, .sidebar-item.active { background: #272727; color: white; }
+        .sidebar-item i { font-size: 22px; width: 24px; }
+        
+        /* MAIN CONTENT - KHÁM PHÁ */
+        .main-content {
+            margin-left: 240px;
+            padding: 24px;
+        }
+        
+        /* CHIPS */
+        .chips {
+            display: flex;
+            gap: 12px;
+            padding: 12px 0;
+            overflow-x: auto;
+            white-space: nowrap;
+            scrollbar-width: none;
+        }
+        .chip {
+            background: #272727;
+            padding: 8px 20px;
+            border-radius: 9999px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .chip:hover, .chip.active { background: white; color: #000; }
+        
+        /* SECTION TITLE */
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 32px 0 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        /* VIDEO GRID - 1 HÀNG 4 CÁI */
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px 16px;
+        }
+        
+        .video-card {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .video-card:hover { transform: translateY(-6px); }
+        
+        .thumbnail {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .thumbnail img {
+            width: 100%;
+            height: 158px;
+            object-fit: cover;
+        }
+        .duration {
+            position: absolute;
+            bottom: 8px; right: 8px;
+            background: rgba(0,0,0,0.85);
+            color: white;
+            font-size: 12px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+        
+        .video-info {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .channel-avatar {
+            width: 36px; height: 36px;
+            background: #FF6B00;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+        .video-details h3 {
+            font-size: 16px;
+            line-height: 1.35;
+            font-weight: 500;
+            margin-bottom: 6px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .video-details p {
+            font-size: 13px;
+            color: #AAA;
+        }
+        
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header__left">
+            <div class="menu-btn">☰</div>
+            <a href="#" class="logo">Poly<span>Food</span></a>
+        </div>
+        
+        <div class="header__center">
+            <div class="search-box">
+                <input type="text" placeholder="Tìm công thức, video nấu ăn...">
+                <button class="search-btn">🔍</button>
+            </div>
+        </div>
+        
+        <div class="header__right">
+            <i>🎥</i>
+            <i>🛎️</i>
+            <div class="avatar">P</div>
+        </div>
+    </header>
+    
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-item active"><i>🔥</i> Khám phá</div>
+        <div class="sidebar-item"><i>🏠</i> Trang chủ</div>
+        <div class="sidebar-item"><i>📺</i> Video nấu ăn</div>
+        <div class="sidebar-item"><i>❤️</i> Đã thích</div>
+        <div class="sidebar-item"><i>📜</i> Lịch sử</div>
+        <hr style="margin: 16px 24px; border-color: #272727;">
+        <div style="padding: 0 24px; color:#888; font-size:13px; margin-bottom:8px;">DANH MỤC</div>
+        <div class="sidebar-item"><i>🇻🇳</i> Món Việt</div>
+        <div class="sidebar-item"><i>🍝</i> Món Âu</div>
+        <div class="sidebar-item"><i>🍟</i> Ăn vặt</div>
+        <div class="sidebar-item"><i>🥗</i> Healthy</div>
+        <div class="sidebar-item"><i>🌱</i> Chay</div>
+    </aside>
+    
+    <!-- MAIN KHÁM PHÁ -->
+    <div class="main-content">
+        
+        <!-- CHIPS -->
+        <div class="chips">
+            <div class="chip active">Tất cả</div>
+            <div class="chip">Món Việt</div>
+            <div class="chip">Món Âu</div>
+            <div class="chip">Ăn vặt</div>
+            <div class="chip">Healthy</div>
+            <div class="chip">Chay ngon</div>
+            <div class="chip">Nước chấm</div>
+            <div class="chip">BBQ</div>
+            <div class="chip">Mới nhất</div>
+            <div class="chip">Xu hướng</div>
+        </div>
+        
+        <!-- TRENDING -->
+        <div class="section-title">🔥 Đang thịnh hành hôm nay</div>
+        <div class="video-grid">
+            <div class="video-card">
+                <div class="thumbnail"><img src="https://picsum.photos/id/29/600/400" alt=""><span class="duration">12:45</span></div>
+                <div class="video-info">
+                    <div class="channel-avatar">P</div>
+                    <div class="video-details">
+                        <h3>Cách làm nem chay giòn rụm chỉ 15 phút - HOT</h3>
+                        <p>PolyFood • 2.4M lượt xem • 3 giờ trước</p>
+                    </div>
+                </div>
+            </div>
+            <div class="video-card">
+                <div class="thumbnail"><img src="https://picsum.photos/id/201/600/400" alt=""><span class="duration">08:20</span></div>
+                <div class="video-info">
+                    <div class="channel-avatar">P</div>
+                    <div class="video-details">
+                        <h3>Gỏi cuốn chay tươi ngon - 1 triệu view chỉ trong 1 ngày</h3>
+                        <p>PolyFood • 1.8M lượt xem • 5 giờ trước</p>
+                    </div>
+                </div>
+            </div>
+            <div class="video-card">
+                <div class="thumbnail"><img src="https://picsum.photos/id/251/600/400" alt=""><span class="duration">18:30</span></div>
+                <div class="video-info">
+                    <div class="channel-avatar">P</div>
+                    <div class="video-details">
+                        <h3>Bánh cuốn chay tại nhà siêu dễ - Xu hướng tuần này</h3>
+                        <p>PolyFood • 1.1M lượt xem • 12 giờ trước</p>
+                    </div>
+                </div>
+            </div>
+            <div class="video-card">
+                <div class="thumbnail"><img src="https://picsum.photos/id/160/600/400" alt=""><span class="duration">22:10</span></div>
+                <div class="video-info">
+                    <div class="channel-avatar">P</div>
+                    <div class="video-details">
+                        <h3>3 công thức nước chấm BBQ đậm đà nhất 2026</h3>
+                        <p>PolyFood • 980K lượt xem • 1 ngày trước</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- KHÁM PHÁ THEO DANH MỤC -->
+        <div class="section-title">🌟 Khám phá theo danh mục</div>
+        <div class="video-grid">
+            <!-- 4 cards đầu -->
+            <div class="video-card">
+                <div class="thumbnail"><img src="https://picsum.photos/id/29/600/400" alt=""><span class="duration">15:20</span></div>
+                <div class="video-info">
+                    <div class="channel-avatar">P</div>
+                    <div class="video-details">
+                        <h3>Món Việt Nam truyền thống</h3>
+                        <p>324 video</p>
+                    </div>
+                </div>
+            </div>
+            <div class="video-card">
+                <div class="thumbnail"><img src="https://picsum.photos/id/201/600/400" alt=""><span class="duration">10:05</span></div>
+                <div class="video-info">
+                    <div class="channel-avatar">P</div>
+                    <div class="video-details">
+                        <h3>Món Âu hiện đại</h3>
+                        <p>187 video</p>
+                    </div>
+                </div>
+            </div>
+            <div class="video-card">
+                <div class="thumbnail"><img src="https://picsum.photos/id/251/600/400" alt=""><span class="duration">09:40</span></div>
+                <div class="video-info">
+                    <div class="channel-avatar">P</div>
+                    <div class="video-details">
+                        <h3>Ăn vặt siêu ngon</h3>
+                        <p>412 video</p>
+                    </div>
+                </div>
+            </div>
+            <div class="video-card">
+                <div class="thumbnail"><img src="https://picsum.photos/id/160/600/400" alt=""><span class="duration">11:50</span></div>
+                <div class="video-info">
+                    <div class="channel-avatar">P</div>
+                    <div class="video-details">
+                        <h3>Healthy &amp; Low Carb</h3>
+                        <p>256 video</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- TẤT CẢ VIDEO MỚI -->
+        <div class="section-title">📺 Tất cả video mới nhất</div>
+        <div class="video-grid">
+            <!-- 8 cards (tự xuống hàng 4) -->
+            <div class="video-card">
+                <div class="thumbnail"><img src="https://picsum.photos/id/29/600/400" alt=""><span class="duration">14:55</span></div>
+                <div class="video-info"><div class="channel-avatar">P</div><div class="video-details"><h3>Cá trê chiên xù giòn tan</h3><p>PolyFood • 723K lượt xem</p></div></div>
+            </div>
+            <div class="video-card">
+                <div class="thumbnail"><img src="https://picsum.photos/id/201/600/400" alt=""><span class="duration">09:40</span></div>
+                <div class="video-info"><div class="channel-avatar">P</div><div class="video-details"><h3>Luộc rau củ giữ dinh dưỡng</h3><p>PolyFood • 412K lượt xem</p></div></div>
+            </div>
+            <div class="video-card">
+                <div class="thumbnail"><img src="https://picsum.photos/id/251/600/400" alt=""><span class="duration">25:15</span></div>
+                <div class="video-info"><div class="channel-avatar">P</div><div class="video-details"><h3>Nước chấm phở chuẩn vị Hà Nội</h3><p>PolyFood • 2.1M lượt xem</p></div></div>
+            </div>
+            <div class="video-card">
+                <div class="thumbnail"><img src="https://picsum.photos/id/160/600/400" alt=""><span class="duration">11:05</span></div>
+                <div class="video-info"><div class="channel-avatar">P</div><div class="video-details"><h3>Bánh mì kẹp thịt nướng</h3><p>PolyFood • 987K lượt xem</p></div></div>
+            </div>
+            <!-- Thêm 4 card nữa -->
+            <div class="video-card">
+                <div class="thumbnail"><img src="https://picsum.photos/id/29/600/400" alt=""><span class="duration">07:30</span></div>
+                <div class="video-info"><div class="channel-avatar">P</div><div class="video-details"><h3>Salad rau củ healthy 10 phút</h3><p>PolyFood • 541K lượt xem</p></div></div>
+            </div>
+            <div class="video-card">
+                <div class="thumbnail"><img src="https://picsum.photos/id/201/600/400" alt=""><span class="duration">16:45</span></div>
+                <div class="video-info"><div class="channel-avatar">P</div><div class="video-details"><h3>Cách làm vịt quay Bắc Kinh</h3><p>PolyFood • 1.3M lượt xem</p></div></div>
+            </div>
+            <div class="video-card">
+                <div class="thumbnail"><img src="https://picsum.photos/id/251/600/400" alt=""><span class="duration">13:20</span></div>
+                <div class="video-info"><div class="channel-avatar">P</div><div class="video-details"><h3>Phở bò Hà Nội chuẩn vị</h3><p>PolyFood • 3.2M lượt xem</p></div></div>
+            </div>
+            <div class="video-card">
+                <div class="thumbnail"><img src="https://picsum.photos/id/160/600/400" alt=""><span class="duration">10:10</span></div>
+                <div class="video-info"><div class="channel-avatar">P</div><div class="video-details"><h3>Bánh mì que kẹp thịt nướng</h3><p>PolyFood • 678K lượt xem</p></div></div>
+            </div>
+        </div>
+    </div>
+    
+</body>
+</html>

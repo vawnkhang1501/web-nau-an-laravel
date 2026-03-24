@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PolyFood Admin - Quản lý Danh mục</title>
+    <style>
+        :root {
+            --primary: #FF0000;
+            --dark: #0F0F0F;
+            --gray: #1F1F1F;
+            --light-gray: #272727;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Roboto', 'Segoe UI', sans-serif;
+            background: #0A0A0A;
+            color: #EDEDED;
+        }
+        
+        /* HEADER */
+        .admin-header {
+            background: var(--dark);
+            height: 64px;
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+        }
+        .logo-admin {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+        }
+        .logo-admin::before { content: "🍳"; font-size: 28px; }
+        .logo-admin span { color: var(--primary); }
+        
+        .header-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .avatar {
+            width: 36px;
+            height: 36px;
+            background: #FF6B00;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+        
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 64px;
+            width: 260px;
+            height: calc(100vh - 64px);
+            background: var(--gray);
+            padding: 24px 0;
+            overflow-y: auto;
+        }
+        .sidebar-menu li {
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 16px;
+            color: #AAA;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .sidebar-menu li:hover,
+        .sidebar-menu li.active {
+            background: var(--light-gray);
+            color: white;
+            border-left: 4px solid var(--primary);
+        }
+        
+        /* MAIN */
+        .main {
+            margin-left: 260px;
+            padding: 30px 40px;
+            min-height: calc(100vh - 64px);
+        }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* TABLE */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--gray);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+        th {
+            background: #1F1F1F;
+            padding: 18px 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            color: #AAA;
+        }
+        td {
+            padding: 18px 16px;
+            border-top: 1px solid #333;
+            font-size: 15px;
+        }
+        tr:hover {
+            background: #272727;
+        }
+        
+        .icon-cell {
+            font-size: 28px;
+            width: 50px;
+            text-align: center;
+        }
+        
+        .status {
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .status.active { background: #00C853; color: white; }
+        
+        .action-btn {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-right: 6px;
+        }
+        .edit { background: #FF6B00; color: white; }
+        .delete { background: #FF0000; color: white; }
+        
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: #1F1F1F;
+            width: 100%;
+            max-width: 520px;
+            border-radius: 16px;
+            padding: 30px;
+        }
+        
+        @media (max-width: 1024px) {
+            .sidebar { width: 80px; }
+            .sidebar-menu li span { display: none; }
+            .main { margin-left: 80px; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- HEADER -->
+    <header class="admin-header">
+        <div class="logo-admin">Poly<span>Food</span></div>
+        <div class="header-right">
+            <span style="font-size:15px;">Admin PolyFood</span>
+            <div class="avatar">A</div>
+            <button onclick="alert('Đã đăng xuất!')" 
+                    style="background:#FF0000;color:white;border:none;padding:8px 20px;border-radius:8px;cursor:pointer;">
+                Đăng xuất
+            </button>
+        </div>
+    </header>
+    
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <ul class="sidebar-menu">
+            <li onclick="window.location.href='admin-dashboard.html'"><span>📊</span> Dashboard</li>
+            <li onclick="window.location.href='quanly-video.html'"><span>🎥</span> Quản lý Video</li>
+            <li onclick="window.location.href='quanly-user.html'"><span>👤</span> Quản lý Người dùng</li>
+            <li class="active"><span>📂</span> Quản lý Danh mục</li>
+            <li onclick="window.location.href='caidat-hethong.html'"><span>⚙️</span> Cài đặt hệ thống</li>
+            <li><span>📈</span> Thống kê</li>
+        </ul>
+    </aside>
+    
+    <!-- MAIN CONTENT -->
+    <main class="main">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">📂 Quản lý Danh mục</h1>
+                <p style="color:#AAA;">Tổng cộng: 12 danh mục • 248 video đang sử dụng</p>
+            </div>
+            <button class="btn-primary" onclick="showAddModal()">
+                <span style="font-size:20px;">+</span> Thêm danh mục mới
+            </button>
+        </div>
+        
+        <!-- TABLE DANH MỤC -->
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Icon</th>
+                    <th>Tên danh mục</th>
+                    <th>Mô tả ngắn</th>
+                    <th>Số video</th>
+                    <th>Trạng thái</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>#C01</td>
+                    <td class="icon-cell">🇻🇳</td>
+                    <td>Món Việt</td>
+                    <td>Phở, bún, cơm tấm, cà ri...</td>
+                    <td>98</td>
+                    <td><span class="status active">Hoạt động</span></td>
+                    <td>
+                        <button class="action-btn edit" onclick="editCategory(1)">Sửa</button>
+                        <button class="action-btn delete" onclick="if(confirm('Xóa danh mục này?')) alert('Đã xóa #C01')">Xóa</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>#C02</td>
+                    <td class="icon-cell">🍝</td>
+                    <td>Món Âu</td>
+                    <td>Pasta, steak, salad, pizza...</td>
+                    <td>45</td>
+                    <td><span class="status active">Hoạt động</span></td>
+                    <td>
+                        <button class="action-btn edit" onclick="editCategory(2)">Sửa</button>
+                        <button class="action-btn delete" onclick="if(confirm('Xóa danh mục này?')) alert('Đã xóa #C02')">Xóa</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>#C03</td>
+                    <td class="icon-cell">🍟</td>
+                    <td>Ăn vặt</td>
+                    <td>Bánh mì, khoai tây chiên, nem...</td>
+                    <td>67</td>
+                    <td><span class="status active">Hoạt động</span></td>
+                    <td>
+                        <button class="action-btn edit" onclick="editCategory(3)">Sửa</button>
+                        <button class="action-btn delete" onclick="if(confirm('Xóa danh mục này?')) alert('Đã xóa #C03')">Xóa</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>#C04</td>
+                    <td class="icon-cell">🥗</td>
+                    <td>Healthy</td>
+                    <td>Salad, sinh tố, rau củ...</td>
+                    <td>34</td>
+                    <td><span class="status active">Hoạt động</span></td>
+                    <td>
+                        <button class="action-btn edit" onclick="editCategory(4)">Sửa</button>
+                        <button class="action-btn delete" onclick="if(confirm('Xóa danh mục này?')) alert('Đã xóa #C04')">Xóa</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>#C05</td>
+                    <td class="icon-cell">🌱</td>
+                    <td>Chay</td>
+                    <td>Nem chay, gỏi cuốn chay...</td>
+                    <td>52</td>
+                    <td><span class="status active">Hoạt động</span></td>
+                    <td>
+                        <button class="action-btn edit" onclick="editCategory(5)">Sửa</button>
+                        <button class="action-btn delete" onclick="if(confirm('Xóa danh mục này?')) alert('Đã xóa #C05')">Xóa</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <!-- PHÂN TRANG -->
+        <div style="margin-top:30px; text-align:center;">
+            <button style="background:#272727;color:white;padding:8px 16px;border:none;border-radius:8px;margin:0 4px;">← Trước</button>
+            <button style="background:#FF0000;color:white;padding:8px 16px;border:none;border-radius:8px;margin:0 4px;">1</button>
+            <button style="background:#272727;color:white;padding:8px 16px;border:none;border-radius:8px;margin:0 4px;">2</button>
+            <button style="background:#272727;color:white;padding:8px 16px;border:none;border-radius:8px;margin:0 4px;">Sau →</button>
+        </div>
+    </main>
+    
+    <!-- MODAL THÊM / SỬA DANH MỤC -->
+    <div id="categoryModal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle" style="margin-bottom:20px;">Thêm danh mục mới</h2>
+            
+            <label style="display:block;margin:12px 0 6px;">Icon / Emoji</label>
+            <input type="text" id="iconInput" style="width:100%;padding:14px;background:#272727;border:none;border-radius:8px;color:white;font-size:28px;text-align:center;" placeholder="🇻🇳 hoặc 🍝" maxlength="2">
+            
+            <label style="display:block;margin:16px 0 6px;">Tên danh mục</label>
+            <input type="text" id="nameInput" style="width:100%;padding:14px;background:#272727;border:none;border-radius:8px;color:white;" placeholder="Món Việt">
+            
+            <label style="display:block;margin:16px 0 6px;">Mô tả ngắn</label>
+            <textarea id="descInput" style="width:100%;padding:14px;background:#272727;border:none;border-radius:8px;color:white;min-height:80px;" placeholder="Mô tả danh mục..."></textarea>
+            
+            <div style="margin-top:24px;display:flex;gap:12px;justify-content:flex-end;">
+                <button onclick="hideModal()" style="padding:12px 28px;background:#272727;color:white;border:none;border-radius:8px;cursor:pointer;">Hủy</button>
+                <button onclick="saveCategory()" style="padding:12px 28px;background:#FF0000;color:white;border:none;border-radius:8px;cursor:pointer;">Lưu danh mục</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function showAddModal() {
+            document.getElementById('modalTitle').textContent = 'Thêm danh mục mới';
+            document.getElementById('iconInput').value = '';
+            document.getElementById('nameInput').value = '';
+            document.getElementById('descInput').value = '';
+            document.getElementById('categoryModal').style.display = 'flex';
+        }
+        
+        function editCategory(id) {
+            document.getElementById('modalTitle').textContent = 'Chỉnh sửa danh mục #' + id;
+            // Dữ liệu mẫu
+            document.getElementById('iconInput').value = '🇻🇳';
+            document.getElementById('nameInput').value = 'Món Việt';
+            document.getElementById('descInput').value = 'Phở, bún, cơm tấm, cà ri...';
+            document.getElementById('categoryModal').style.display = 'flex';
+        }
+        
+        function hideModal() {
+            document.getElementById('categoryModal').style.display = 'none';
+        }
+        
+        function saveCategory() {
+            alert('✅ Danh mục đã được lưu thành công!');
+            hideModal();
+            // Có thể reload bảng nếu muốn
+        }
+        
+        console.log('%cTrang Quản lý Danh mục PolyFood đã sẵn sàng!', 'color:#FF0000;font-size:16px;font-weight:bold');
+    </script>
+</body>
+</html>
